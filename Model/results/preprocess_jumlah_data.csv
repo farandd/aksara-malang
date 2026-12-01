@@ -1,0 +1,6 @@
+tahap,jumlah
+Data latih,10239
+Data latih setelah buang outlier IQR (log),9964
+  outlier terbuang,275
+Data uji,2560
+Data uji setelah buang baris tidak valid (tanpa IQR),2560

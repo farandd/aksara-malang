@@ -1,0 +1,6 @@
+kecamatan,n_train,n_test,n_total,pct_train,pct_test,selisih_pp,porsi_test_pct
+Lowokwaru,3638,909,4547,35.53,35.51,0.02,19.99
+Blimbing,2605,651,3256,25.44,25.43,0.01,19.99
+Kedungkandang,1950,488,2438,19.04,19.06,-0.02,20.02
+Sukun,1288,323,1611,12.58,12.62,-0.04,20.05
+Klojen,758,189,947,7.4,7.38,0.02,19.96

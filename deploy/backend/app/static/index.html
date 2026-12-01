@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediksi Harga Rumah Kota Malang</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --pos: #059669;
+      --neg: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    header {
+      margin-bottom: 1.5rem;
+    }
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.65rem;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 {
+      margin: 0 0 1rem;
+      font-size: 1.1rem;
+    }
+    .field {
+      margin-bottom: 0.9rem;
+    }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    button {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.4rem;
+    }
+    button:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .hint {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+    .price-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .price-label { font-size: 0.85rem; color: #1e40af; font-weight: 600; }
+    .price-value { font-size: 1.85rem; font-weight: 700; color: #1e3a8a; margin: 0.15rem 0; }
+    .price-sub { font-size: 0.85rem; color: #3b82f6; }
+    .shap-list { display: flex; flex-direction: column; gap: 0.55rem; }
+    .shap-item {
+      display: grid;
+      grid-template-columns: 140px 1fr 68px;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .shap-bar-wrap {
+      background: #f1f5f9;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .shap-bar { height: 100%; border-radius: 999px; }
+    .shap-pos { background: var(--pos); }
+    .shap-neg { background: var(--neg); }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      margin-left: 0.4rem;
+    }
+    .error { color: var(--neg); font-size: 0.88rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Prediksi Harga Penawaran Rumah — Kota Malang <span id="modelBadge" class="badge">Memuat...</span></h1>
+      <p>Estimasi berbasis LightGBM + Bayesian Optimization dengan data NJOP per kelurahan &amp; interpretabilitas SHAP.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Spesifikasi Properti</h2>
+        <form id="predictForm">
+          <div class="row2">
+            <div class="field">
+              <label for="kecamatan">Kecamatan</label>
+              <select id="kecamatan" required></select>
+            </div>
+            <div class="field">
+              <label for="kelurahan">Kelurahan</label>
+              <select id="kelurahan" required></select>
+            </div>
+          </div>
+          <div class="hint" id="njopInfo">NJOP kelurahan: -</div>
+
+          <div class="row2" style="margin-top: 0.8rem;">
+            <div class="field">
+              <label for="luas_tanah_m2">Luas Tanah (m²)</label>
+              <input type="number" id="luas_tanah_m2" value="120" min="1" step="any" required />
+            </div>
+            <div class="field">
+              <label for="luas_bangunan_m2">Luas Bangunan (m²)</label>
+              <input type="number" id="luas_bangunan_m2" value="100" min="1" step="any" required />
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="jumlah_kamar_tidur">Kamar Tidur</label>
+              <input type="number" id="jumlah_kamar_tidur" value="3" min="0" max="100" required />
+            </div>
+            <div class="field">
+              <label for="jumlah_kamar_mandi">Kamar Mandi</label>
+              <input type="number" id="jumlah_kamar_mandi" value="2" min="0" max="100" required />
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn">Hitung Estimasi Harga</button>
+          <div id="errMsg" class="error"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Hasil Estimasi &amp; Faktor Penentu (SHAP)</h2>
+        <div class="price-box">
+          <div class="price-label">Perkiraan Harga Penawaran</div>
+          <div class="price-value" id="priceFormatted">-</div>
+          <div class="price-sub" id="priceSub">Isi spesifikasi lalu klik Hitung Estimasi Harga.</div>
+        </div>
+        <div id="shapContainer" class="shap-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let META = { kecamatan_to_kelurahan: {}, njop_lookup: {} };
+
+    function fmtRp(n) {
+      if (n == null) return "Tidak tersedia (NaN)";
+      return "Rp " + Math.round(n).toLocaleString("id-ID");
+    }
+
+    function updateKelurahan() {
+      const kec = document.getElementById("kecamatan").value;
+      const kelSel = document.getElementById("kelurahan");
+      const list = META.kecamatan_to_kelurahan[kec] || [];
+      kelSel.innerHTML = list.map(k => `<option value="${k}">${k}</option>`).join("");
+      updateNjopInfo();
+    }
+
+    function updateNjopInfo() {
+      const kel = document.getElementById("kelurahan").value;
+      const info = META.njop_lookup[kel];
+      const el = document.getElementById("njopInfo");
+      if (!info || info.njop_bumi_m2 == null) {
+        el.textContent = `NJOP ${kel}: Tidak tersedia di data NJOP (ditangani native LightGBM).`;
+      } else {
+        el.textContent = `NJOP ${kel}: Bumi ${fmtRp(info.njop_bumi_m2)}/m² · Bangunan ${fmtRp(info.njop_bangunan_m2)}/m²`;
+      }
+    }
+
+    async function init() {
+      const res = await fetch("/api/metadata");
+      META = await res.json();
+      document.getElementById("modelBadge").textContent = META.model_name || "LightGBM";
+      const kecSel = document.getElementById("kecamatan");
+      const kecs = Object.keys(META.kecamatan_to_kelurahan);
+      kecSel.innerHTML = kecs.map(k => `<option value="${k}">${k}</option>`).join("");
+      kecSel.addEventListener("change", updateKelurahan);
+      document.getElementById("kelurahan").addEventListener("change", updateNjopInfo);
+      updateKelurahan();
+    }
+
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const err = document.getElementById("errMsg");
+      err.textContent = "";
+      btn.disabled = true;
+      try {
+        const payload = {
+          kecamatan: document.getElementById("kecamatan").value,
+          kelurahan: document.getElementById("kelurahan").value,
+          luas_tanah_m2: parseFloat(document.getElementById("luas_tanah_m2").value),
+          luas_bangunan_m2: parseFloat(document.getElementById("luas_bangunan_m2").value),
+          jumlah_kamar_tidur: parseFloat(document.getElementById("jumlah_kamar_tidur").value),
+          jumlah_kamar_mandi: parseFloat(document.getElementById("jumlah_kamar_mandi").value),
+        };
+        const res = await fetch("/api/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Gagal memprediksi");
+
+        document.getElementById("priceFormatted").textContent = data.predicted_price_formatted;
+        document.getElementById("priceSub").textContent =
+          `${fmtRp(data.predicted_price_rp)} · ${fmtRp(data.price_per_m2_land_rp)}/m² tanah`;
+
+        const maxAbs = Math.max(...data.shap_contributions.map(c => Math.abs(c.shap_log)), 0.01);
+        document.getElementById("shapContainer").innerHTML = data.shap_contributions.map(c => {
+          const pct = Math.min(100, Math.round((Math.abs(c.shap_log) / maxAbs) * 100));
+          const cls = c.shap_log >= 0 ? "shap-pos" : "shap-neg";
+          const sign = c.shap_log >= 0 ? "+" : "";
+          return `
+            <div class="shap-item">
+              <div><strong>${c.label}</strong><br><span class="hint">${c.display_value}</span></div>
+              <div class="shap-bar-wrap"><div class="shap-bar ${cls}" style="width:${pct}%"></div></div>
+              <div style="text-align:right;font-variant-numeric:tabular-nums;">${sign}${c.shap_log.toFixed(3)}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (ex) {
+        err.textContent = ex.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# Python 3.11+ (diuji pada Python 3.13.7, macOS Apple Silicon)
+# Catatan Apple Silicon: LightGBM membutuhkan OpenMP -> `brew install libomp`
+pandas==3.1.1
+numpy==2.5.5
+openpyxl==3.1.5
+PyYAML==6.0.4
+scikit-learn==1.9.1
+lightgbm==4.7.0
+optuna==5.1.0
+joblib==1.6.0
+matplotlib==3.11.2
+seaborn==0.13.2
+shap==0.54.1
+tqdm==4.70.1
+pytest==9.2.0
+jupyter==1.1.1
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0
+fastapi==0.165.0
+uvicorn==0.54.0
+httpx==0.28.1

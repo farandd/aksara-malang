@@ -1,0 +1,65 @@
+# =====================================================================
+# Konfigurasi proyek TA: LightGBM + Bayesian Optimization
+# Prediksi Harga Penawaran Rumah di Kota Malang
+# Semua path relatif terhadap folder root proyek (folder `Model/`).
+# =====================================================================
+
+paths:
+  raw_xlsx: data/raw/Data_NJOP_Wilayah_Malang_Kota.xlsx   # sheet 0 = NJOP, sheet 1 = listing
+  raw_listing_csv: data/raw/data_mentah_rumah_malang.csv  # hasil scraping asli (isi = sheet 1)
+  interim_dir: data/interim
+  processed_dir: data/processed
+  models_dir: models
+  results_dir: results
+
+data:
+  # Sumber listing: "csv" (hasil scraping asli) atau "xlsx" (sheet index 1).
+  # Keduanya berisi data yang sama; hasil pembersihan sudah diverifikasi identik.
+  listing_source: csv
+  njop_sheet_index: 0
+  listing_sheet_index: 1
+  kota_valid: ["Kota Malang", "Malang"]
+  kecamatan_valid: [Lowokwaru, Blimbing, Kedungkandang, Sukun, Klojen]
+  # Alias nama kelurahan (kunci ternormalisasi -> kunci master)
+  kelurahan_alias:
+    sawojajar1: sawojajar
+  # Kelurahan sah yang tidak ada di file NJOP (NJOP akan bernilai NaN)
+  kelurahan_manual:
+    kotalama: [Kotalama, Kedungkandang]
+
+standardize:
+  # Pulihkan kelurahan kosong dari judul listing bila tepat 1 nama kelurahan cocok
+  recover_kelurahan_from_title: true
+  min_key_len_title_match: 6          # hanya nama kelurahan > 5 huruf yang dicari di judul
+  # Keputusan D3: ekstraksi jumlah lantai dari judul ("2 lantai", "2LT")
+  extract_lantai_from_title: true
+
+dedup:
+  # Listing dianggap duplikat bila seluruh kolom ini identik.
+  # Kamar tidur/mandi ditambahkan agar dedup tidak terlalu agresif.
+  keys: [harga, luas_tanah_m2, luas_bangunan_m2, kelurahan, jumlah_kamar_tidur, jumlah_kamar_mandi]
+  keep: min_id_listing                # pilih deterministik: id_listing terkecil
+
+split:
+  test_size: 0.20
+  seed: 42
+  n_price_bins: 5                     # kuantil harga untuk stratifikasi
+  min_stratum_size: 10                # strata < nilai ini digabung ke bin tetangga
+
+preprocess:
+  use_njop: true                      # false = ablasi tanpa NJOP
+  median_max: 0.05                    # missing < 5%   -> median
+  knn_max: 0.30                       # missing 5–30%  -> KNNImputer; > 30% -> kolom dibuang
+  knn_k: 5
+  cat_mode_max: 0.05                  # kategorikal: < 5% -> modus, selainnya "Tidak Diketahui"
+  # Outlier IQR (hanya data latih). Hasil EDA: "raw" membuang 11,9% baris termasuk
+  # properti mewah yang proporsional; "log" membuang 2,7%. Pilihan: raw | log | none
+  iqr_mode: log                       # PERLU DIKONFIRMASI
+  iqr_k: 1.5
+  iqr_cols: [harga, luas_tanah_m2, luas_bangunan_m2]
+
+experiment:
+  seeds: [42, 43, 44, 45, 46]
+  n_trials: 100
+  n_folds: 5
+  smoke_trials: 5

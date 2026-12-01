@@ -1,0 +1,30 @@
+# OS & Editor
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Python / ML
+**/.venv/
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/catboost_info/
+
+# Node.js / Next.js
+**/node_modules/
+**/.next/
+**/out/
+**/tsconfig.tsbuildinfo
+**/*.log
+
+# Secrets & Local Vercel state
+**/.env
+**/.env.local
+**/.env.*.local
+**/.vercel/
+
+# Non-web / raw scraping & backup folders
+web scrapping/
+web scrapping backup/
+Website/Assets/

@@ -1,0 +1,9 @@
+metrik,nilai
+baris_sebelum_dedup,18532.0
+baris_sesudah_dedup,12799.0
+baris_dibuang,5733.0
+persen_dibuang,30.94
+jumlah_grup_duplikat (n>1),2384.0
+ukuran_grup_terbesar,40.0
+baris_sesudah_dedup_4_kunci (pembanding),12375.0
+duplikat_url_persis,0.0

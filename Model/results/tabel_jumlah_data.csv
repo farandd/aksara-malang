@@ -1,0 +1,17 @@
+skrip,tahap,jumlah
+01_standardize,Raw listing,20663
+01_standardize,Buang baris korup (kota/kecamatan tidak valid),20652
+01_standardize,Harga & luas valid (> 0),20652
+01_standardize,  (info) kelurahan dipulihkan dari judul,1077
+01_standardize,Buang kelurahan kosong,18546
+01_standardize,Buang kelurahan tidak dikenal (typo/di luar Kota Malang),18545
+01_standardize,Buang kecamatan-kelurahan tidak konsisten,18532
+02_njop_merge,Listing masuk tahap merge,18532
+02_njop_merge,Setelah merge NJOP (left join),18532
+02_njop_merge,  (info) baris tanpa NJOP,10
+03_dedup_split,Listing bersih (masuk dedup),18532
+03_dedup_split,  (info) duplikat URL persis,0
+03_dedup_split,"  (info) hasil jika dedup 4 kunci (harga, LT, LB, kelurahan)",12375
+03_dedup_split,Setelah dedup 6 kunci (+ kamar tidur & mandi),12799
+03_dedup_split,Data latih (80%),10239
+03_dedup_split,Data uji (20%),2560

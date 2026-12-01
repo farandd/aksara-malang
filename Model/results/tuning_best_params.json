@@ -1,0 +1,40 @@
+{
+  "RS": {
+    "seed": 42,
+    "params": {
+      "learning_rate": 0.024878734419814436,
+      "num_leaves": 74,
+      "max_depth": 7,
+      "min_child_samples": 32,
+      "subsample": 0.8447411578889518,
+      "colsample_bytree": 0.6557975442608167,
+      "reg_alpha": 0.0028888383623653178,
+      "reg_lambda": 0.0067890532716984855,
+      "subsample_freq": 1,
+      "n_estimators": 635
+    },
+    "cv_rmse_log": 0.3522840538473355,
+    "test_rmse_rp": 2046682384.5031438,
+    "test_r2_rp": 0.5993912056009234,
+    "test_mape_pct": 26.19597256962357
+  },
+  "BO": {
+    "seed": 42,
+    "params": {
+      "learning_rate": 0.024878734419814436,
+      "num_leaves": 74,
+      "max_depth": 7,
+      "min_child_samples": 32,
+      "subsample": 0.8447411578889518,
+      "colsample_bytree": 0.6557975442608167,
+      "reg_alpha": 0.0028888383623653178,
+      "reg_lambda": 0.0067890532716984855,
+      "subsample_freq": 1,
+      "n_estimators": 635
+    },
+    "cv_rmse_log": 0.3522840538473355,
+    "test_rmse_rp": 2046682384.5031438,
+    "test_r2_rp": 0.5993912056009234,
+    "test_mape_pct": 26.19597256962357
+  }
+}

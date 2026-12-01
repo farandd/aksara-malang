@@ -1,0 +1,10 @@
+atribut,nilai
+kolom_dipakai,"['luas_tanah_m2', 'luas_bangunan_m2', 'jumlah_kamar_tidur', 'jumlah_kamar_mandi', 'njop_bumi_m2', 'njop_bangunan_m2', 'kecamatan', 'kelurahan']"
+kolom_dibuang,['jumlah_lantai']
+missing_rate,"{'luas_tanah_m2': 0.0, 'luas_bangunan_m2': 0.0, 'jumlah_kamar_tidur': 0.0002, 'jumlah_kamar_mandi': 0.0, 'jumlah_lantai': 0.7614}"
+strategi_numerik,"{'luas_tanah_m2': 'median', 'luas_bangunan_m2': 'median', 'jumlah_kamar_tidur': 'median', 'jumlah_kamar_mandi': 'median', 'jumlah_lantai': 'drop'}"
+median,"{'luas_tanah_m2': 120.0, 'luas_bangunan_m2': 125.0, 'jumlah_kamar_tidur': 3.0, 'jumlah_kamar_mandi': 2.0}"
+kolom_knn,[]
+isian_kategorikal,"{'kecamatan': 'Lowokwaru', 'kelurahan': 'Lowokwaru'}"
+batas_iqr (log),"{'harga': (97654359, 15309096285), 'luas_tanah_m2': (22, 730), 'luas_bangunan_m2': (13, 1067)}"
+jumlah_kategori,"{'kecamatan': 5, 'kelurahan': 57}"
