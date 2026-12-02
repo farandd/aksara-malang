@@ -86,7 +86,7 @@ export default function ValuationReport({
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-full bg-ink px-3.5 py-1 text-white">
-                  {isEnglish ? "AI Valuation Report" : "Laporan Valuasi & Konsultan AI"}
+                  {isEnglish ? "Automated Valuation Report" : "Laporan Valuasi & Analisis Pasar"}
                 </span>
                 {consultant?.area_tag && (
                   <span className="rounded-full bg-clay/15 px-3.5 py-1 font-medium text-ink">
@@ -120,7 +120,11 @@ export default function ValuationReport({
                 </p>
                 {res.price_range && (
                   <p className="mt-1 text-xs text-ink/65">
-                    {isEnglish ? "Fair market band" : "Rentang wajar pasar"} (±{res.price_range.margin_pct}%):{" "}
+                    {isEnglish ? "Empirical interval (80% OOF CV," : "Rentang harga empiris (80% OOF CV,"}{" "}
+                    {res.price_range.low_pct !== undefined && res.price_range.high_pct !== undefined
+                      ? `-${res.price_range.low_pct}% / +${res.price_range.high_pct}%`
+                      : `±${res.price_range.margin_pct}%`}
+                    ):{" "}
                     <strong className="font-medium text-ink">
                       {formatIDR(res.price_range.low_rp)} – {formatIDR(res.price_range.high_rp)}
                     </strong>
@@ -169,14 +173,21 @@ export default function ValuationReport({
 
           {/* 2-Column Main Content: Consultant Narrative + SHAP & NJOP */}
           <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-            {/* LEFT: AI Property Consultant */}
+            {/* LEFT: Automated Rule-Based Market Analysis */}
             <div className="rounded-[2rem] bg-[#F8F5F1] p-6 sm:p-8">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-display text-3xl font-medium text-ink">
-                  {isEnglish ? "Property Consultant Analysis" : "Analisis Konsultan Properti"}
-                </h3>
-                <span className="rounded-full bg-clay px-3 py-1 text-[11px] font-medium text-white">
-                  Aksara Insight
+                <div>
+                  <h3 className="font-display text-3xl font-medium text-ink">
+                    {isEnglish ? "Automated Market Analysis" : "Analisis Pasar Otomatis"}
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-ink/55">
+                    {isEnglish
+                      ? "Rule-based synthesis from LightGBM, NJOP Bapenda & TreeSHAP"
+                      : "Sintesis berbasis aturan dari prediksi LightGBM, NJOP Bapenda & TreeSHAP"}
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-full bg-clay px-3 py-1 text-[11px] font-medium text-white">
+                  Rule-Based
                 </span>
               </div>
 

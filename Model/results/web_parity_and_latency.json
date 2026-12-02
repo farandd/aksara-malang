@@ -1,0 +1,13 @@
+{
+  "n_inputs": 30,
+  "n_exact_match": 30,
+  "max_abs_diff_rp": 0,
+  "cold_start_ms": 54.01,
+  "warm_n_requests": 30,
+  "warm_mean_ms": 11.44,
+  "warm_std_ms": 0.62,
+  "warm_median_ms": 11.31,
+  "warm_p95_ms": 12.5,
+  "warm_min_ms": 10.53,
+  "warm_max_ms": 13.12
+}

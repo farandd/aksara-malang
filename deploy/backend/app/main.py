@@ -47,8 +47,8 @@ FEATURE_LABELS = {
 
 app = FastAPI(
     title="Prediksi Harga Rumah Kota Malang",
-    description="LightGBM + Bayesian Optimization dengan konsultan properti, rumah pembanding, dan TreeSHAP",
-    version="1.1.0",
+    description="LightGBM + Bayesian Optimization dengan analisis pasar otomatis (berbasis aturan), rumah pembanding independen, dan TreeSHAP",
+    version="1.2.0",
 )
 
 
@@ -58,7 +58,7 @@ def _resolve_model_path() -> Path:
         return Path(env_path)
     cfg = load_config()
     mdir = cfg["paths"]["models_dir"]
-    for cand in [f"{mdir}/best_bo_lgbm.joblib", f"{mdir}/best_rs_lgbm.joblib", f"{mdir}/baseline_lgbm.joblib"]:
+    for cand in [f"{mdir}/best_lgbm.joblib", f"{mdir}/best_bo_lgbm.joblib", f"{mdir}/best_rs_lgbm.joblib", f"{mdir}/baseline_lgbm.joblib"]:
         path = p(cand)
         if path.exists():
             return path

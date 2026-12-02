@@ -28,3 +28,7 @@
 web scrapping/
 web scrapping backup/
 Website/Assets/
+Model/archive_*/
+Model/results/optuna_studies/
+readme/
+remotion-video/

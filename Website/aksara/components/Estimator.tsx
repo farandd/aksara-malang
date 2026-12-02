@@ -320,7 +320,9 @@ export default function Estimator({
 
               {res.price_range && (
                 <p className="mt-1.5 text-xs text-ink/75">
-                  <span className="text-ink/55">{isEnglish ? "Fair market range:" : "Rentang wajar pasar:"}</span>{" "}
+                  <span className="text-ink/55">
+                    {isEnglish ? "Empirical interval (80% OOF):" : "Rentang empiris (80% OOF):"}
+                  </span>{" "}
                   <strong className="font-medium">
                     {formatShortIDR(res.price_range.low_rp, language)} –{" "}
                     {formatShortIDR(res.price_range.high_rp, language)}
@@ -337,7 +339,7 @@ export default function Estimator({
               {consultantLocale && (
                 <p className="mt-2 rounded-xl bg-white/75 px-3 py-2 text-xs leading-relaxed text-ink/85">
                   <span className="font-semibold text-clay">
-                    {isEnglish ? "Consultant Note:" : "Catatan Konsultan:"}
+                    {isEnglish ? "Market Summary:" : "Ringkasan Pasar:"}
                   </span>{" "}
                   {consultantLocale.headline}
                 </p>
@@ -357,7 +359,7 @@ export default function Estimator({
                     href="#laporan-estimasi"
                     className="inline-flex items-center rounded-full bg-ink px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-clay"
                   >
-                    {isEnglish ? "Read Full Consultant & SHAP ↓" : "Lihat Analisis Konsultan & SHAP ↓"}
+                    {isEnglish ? "Read Market Analysis & SHAP ↓" : "Lihat Analisis Pasar & SHAP ↓"}
                   </a>
                   {onSaveCompare && (
                     <button

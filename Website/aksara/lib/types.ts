@@ -20,6 +20,11 @@ export interface PriceRange {
   low_rp: number;
   high_rp: number;
   margin_pct: number;
+  low_pct?: number;
+  high_pct?: number;
+  coverage_target_pct?: number;
+  empirical_test_coverage_pct?: number;
+  calibration_method?: string;
   segment_id: string;
   segment_en: string;
 }

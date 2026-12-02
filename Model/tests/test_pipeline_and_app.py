@@ -102,3 +102,43 @@ def test_fastapi_endpoints_with_saved_model():
         "jumlah_kamar_mandi": 1,
     })
     assert r_bad.status_code == 400
+
+    # Kasus negatif Black Box: luas tanah <= 0 -> 422
+    r_zero_lt = client.post("/api/predict", json={
+        "kecamatan": "Lowokwaru",
+        "kelurahan": "Tunggulwulung",
+        "luas_tanah_m2": 0,
+        "luas_bangunan_m2": 80,
+        "jumlah_kamar_tidur": 2,
+        "jumlah_kamar_mandi": 1,
+    })
+    assert r_zero_lt.status_code == 422
+
+    # Kasus negatif Black Box: luas bangunan negatif -> 422
+    r_neg_lb = client.post("/api/predict", json={
+        "kecamatan": "Lowokwaru",
+        "kelurahan": "Tunggulwulung",
+        "luas_tanah_m2": 100,
+        "luas_bangunan_m2": -50,
+        "jumlah_kamar_tidur": 2,
+        "jumlah_kamar_mandi": 1,
+    })
+    assert r_neg_lb.status_code == 422
+
+    # Kasus negatif Black Box: kolom wajib kosong -> 422
+    r_empty = client.post("/api/predict", json={
+        "kecamatan": "",
+        "kelurahan": "Tunggulwulung",
+        "luas_tanah_m2": 100,
+        "luas_bangunan_m2": 80,
+        "jumlah_kamar_tidur": 2,
+        "jumlah_kamar_mandi": 1,
+    })
+    assert r_empty.status_code == 422
+
+    # Verifikasi independensi rumah pembanding (tidak bergantung pada pred_rp)
+    from app.consultant import find_comparables
+    st = get_state()
+    c_low = find_comparables(st["listings_df"], "Lowokwaru", "Tunggulwulung", 120, 100, 3, 2, pred_rp=100e6)
+    c_high = find_comparables(st["listings_df"], "Lowokwaru", "Tunggulwulung", 120, 100, 3, 2, pred_rp=50_000e6)
+    assert [c["id_listing"] for c in c_low] == [c["id_listing"] for c in c_high]

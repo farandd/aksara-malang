@@ -89,7 +89,7 @@ export default function MarketInsights({ language, stats }: MarketInsightsProps)
           <p className="text-xs text-ink/55">{isEnglish ? "Active Valuation Model" : "Model Valuasi Aktif"}</p>
           <p className="mt-1 font-display text-3xl font-medium text-ink">{overview.model_name}</p>
           <p className="mt-1 text-[11px] text-ink/55">
-            R² Log: 0,87 · MAPE: {overview.test_metrics?.mape_pct ? `${overview.test_metrics.mape_pct.toFixed(1)}%` : "26,2%"}
+            R² Log: {overview.test_metrics?.r2_log ? overview.test_metrics.r2_log.toFixed(4).replace(".", ",") : "0,8745"} · MAPE: {overview.test_metrics?.mape_pct ? `${overview.test_metrics.mape_pct.toFixed(2).replace(".", ",")}%` : "25,35%"}
           </p>
         </div>
 

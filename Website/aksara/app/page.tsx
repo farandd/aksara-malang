@@ -188,7 +188,7 @@ export default function Home() {
               <div className="flex flex-wrap gap-2 text-xs">
                 <span className="rounded-full border border-ink/30 px-4 py-1.5">Malang · 57 Kel.</span>
                 <span className="rounded-full border border-ink/30 px-4 py-1.5">
-                  {isEnglish ? "AI Consultant" : "Konsultan AI"}
+                  {isEnglish ? "Market Analysis" : "Analisis Pasar"}
                 </span>
                 <span className="rounded-full bg-ink px-4 py-1.5 text-white">AVM + SHAP</span>
               </div>
@@ -209,8 +209,8 @@ export default function Home() {
               </h2>
               <p className="mt-1 text-sm text-ink/55">
                 {isEnglish
-                  ? "With neighborhood insights, TreeSHAP breakdown, and comparable listings."
-                  : "Lengkap dengan analisis konsultan lokasi, faktor SHAP, dan rumah pembanding."}
+                  ? "With rule-based market analysis, TreeSHAP breakdown, and independent comparable listings."
+                  : "Lengkap dengan analisis pasar otomatis, faktor TreeSHAP, dan rumah pembanding independen."}
               </p>
               <Estimator
                 language={language}

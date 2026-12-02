@@ -54,12 +54,12 @@ preprocess:
   cat_mode_max: 0.05                  # kategorikal: < 5% -> modus, selainnya "Tidak Diketahui"
   # Outlier IQR (hanya data latih). Hasil EDA: "raw" membuang 11,9% baris termasuk
   # properti mewah yang proporsional; "log" membuang 2,7%. Pilihan: raw | log | none
-  iqr_mode: log                       # PERLU DIKONFIRMASI
+  iqr_mode: log                       # IQR skala log (hanya pada data latih)
   iqr_k: 1.5
   iqr_cols: [harga, luas_tanah_m2, luas_bangunan_m2]
 
 experiment:
-  seeds: [42, 43, 44, 45, 46]
+  seeds: [42, 7, 21, 99, 2026]
   n_trials: 100
   n_folds: 5
   smoke_trials: 5

@@ -1,0 +1,15 @@
+{
+  "n_total": 12799,
+  "n_kost_keyword": 887,
+  "pct_kost_keyword": 6.93,
+  "n_high_km_ge6": 1105,
+  "pct_kost_among_high_km_ge6": 47.69,
+  "pct_kost_among_low_km_lt6": 3.08,
+  "median_km_kost": 7.0,
+  "median_km_non_kost": 2.0,
+  "median_harga_kost_jt": 2200.0,
+  "median_harga_non_kost_jt": 1200.0,
+  "corr_km_lb_pearson": 0.4629,
+  "corr_km_lb_spearman": 0.7774,
+  "corr_km_kt_spearman": 0.8235
+}

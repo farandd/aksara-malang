@@ -1,6 +1,8 @@
-"""Mesin analisis konsultan properti, rumah pembanding (comparables), dan statistik pasar Kota Malang."""
+"""Mesin analisis pasar otomatis (berbasis aturan), rumah pembanding independen, dan statistik pasar Kota Malang."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -191,14 +193,39 @@ KELURAHAN_HIGHLIGHTS: dict[str, dict[str, str]] = {
     },
 }
 
-# Empiris dari results/prediksi_test_bo.csv (median APE per kuantil harga data uji)
-DEFAULT_QUANTILE_BANDS = [
-    {"max_rp": 550e6, "margin_pct": 16.8, "seg_id": "Terjangkau (Q1)", "seg_en": "Entry-Level (Q1)"},
-    {"max_rp": 1000e6, "margin_pct": 16.2, "seg_id": "Menengah Bawah (Q2)", "seg_en": "Lower-Middle (Q2)"},
-    {"max_rp": 1600e6, "margin_pct": 18.8, "seg_id": "Menengah (Q3)", "seg_en": "Mid-Market (Q3)"},
-    {"max_rp": 2700e6, "margin_pct": 17.1, "seg_id": "Menengah Atas (Q4)", "seg_en": "Upper-Middle (Q4)"},
-    {"max_rp": float("inf"), "margin_pct": 22.8, "seg_id": "Mewah / Premium (Q5)", "seg_en": "Luxury / Premium (Q5)"},
+# Rentang harga empiris (target cakupan 80%) dikalibrasi murni dari galat log out-of-fold 5-Fold CV
+# pada data latih (P10–P90, tanpa kebocoran data uji). Cakupan terukur pada data uji = 80,12%.
+DEFAULT_OOF_BANDS = [
+    {"max_rp": 550e6, "low_mult": 0.7449, "high_mult": 1.3403, "low_pct": 25.5, "high_pct": 34.0, "seg_id": "Terjangkau (Q1)", "seg_en": "Entry-Level (Q1)"},
+    {"max_rp": 1050e6, "low_mult": 0.6977, "high_mult": 1.4443, "low_pct": 30.2, "high_pct": 44.4, "seg_id": "Menengah Bawah (Q2)", "seg_en": "Lower-Middle (Q2)"},
+    {"max_rp": 1600e6, "low_mult": 0.7120, "high_mult": 1.4099, "low_pct": 28.8, "high_pct": 41.0, "seg_id": "Menengah (Q3)", "seg_en": "Mid-Market (Q3)"},
+    {"max_rp": 2500e6, "low_mult": 0.6875, "high_mult": 1.4377, "low_pct": 31.3, "high_pct": 43.8, "seg_id": "Menengah Atas (Q4)", "seg_en": "Upper-Middle (Q4)"},
+    {"max_rp": float("inf"), "low_mult": 0.6985, "high_mult": 1.7261, "low_pct": 30.2, "high_pct": 72.6, "seg_id": "Mewah / Premium (Q5)", "seg_en": "Luxury / Premium (Q5)"},
 ]
+OOF_EMPIRICAL_TEST_COVERAGE_PCT = 80.12
+
+
+def _load_oof_bands() -> tuple[list[dict[str, Any]], float]:
+    cand = Path(__file__).resolve().parents[1] / "results" / "oof_price_intervals.json"
+    if cand.exists():
+        try:
+            data = json.loads(cand.read_text(encoding="utf-8"))
+            bands = []
+            for b in data.get("bands", []):
+                bands.append({
+                    "max_rp": float("inf") if b.get("max_rp") is None else float(b["max_rp"]),
+                    "low_mult": float(b["low_mult"]),
+                    "high_mult": float(b["high_mult"]),
+                    "low_pct": float(b["low_pct"]),
+                    "high_pct": float(b["high_pct"]),
+                    "seg_id": b["seg_id"],
+                    "seg_en": b["seg_en"],
+                })
+            if bands:
+                return bands, float(data.get("overall_test_coverage_pct", OOF_EMPIRICAL_TEST_COVERAGE_PCT))
+        except Exception:
+            pass
+    return DEFAULT_OOF_BANDS, OOF_EMPIRICAL_TEST_COVERAGE_PCT
 
 FEATURE_TEXT_ID = {
     "luas_tanah_m2": "luas tanah",
@@ -238,19 +265,25 @@ def fmt_rp_short(val: float, lang: str = "id") -> str:
 
 
 def compute_price_range(pred_rp: float) -> dict[str, Any]:
-    """Hitung rentang harga penawaran wajar berdasarkan median APE empiris data uji per kuantil."""
-    band = DEFAULT_QUANTILE_BANDS[-1]
-    for b in DEFAULT_QUANTILE_BANDS:
+    """Hitung rentang harga empiris (target cakupan 80%) dari kuantil P10–P90 galat log OOF CV data latih."""
+    bands, test_cov = _load_oof_bands()
+    band = bands[-1]
+    for b in bands:
         if pred_rp <= b["max_rp"]:
             band = b
             break
-    margin = band["margin_pct"] / 100.0
-    low_rp = round(max(pred_rp * (1.0 - margin), 0.0) / 1e6) * 1e6
-    high_rp = round((pred_rp * (1.0 + margin)) / 1e6) * 1e6
+    low_rp = round(max(pred_rp * band["low_mult"], 0.0) / 1e6) * 1e6
+    high_rp = round((pred_rp * band["high_mult"]) / 1e6) * 1e6
+    avg_margin = round((band["low_pct"] + band["high_pct"]) / 2.0, 1)
     return {
         "low_rp": int(low_rp),
         "high_rp": int(high_rp),
-        "margin_pct": band["margin_pct"],
+        "margin_pct": avg_margin,
+        "low_pct": band["low_pct"],
+        "high_pct": band["high_pct"],
+        "coverage_target_pct": 80.0,
+        "empirical_test_coverage_pct": test_cov,
+        "calibration_method": "5-Fold OOF CV Log-Residual (P10–P90)",
         "segment_id": band["seg_id"],
         "segment_en": band["seg_en"],
     }
@@ -350,10 +383,11 @@ def find_comparables(
     luas_bangunan_m2: float,
     jumlah_kamar_tidur: float,
     jumlah_kamar_mandi: float,
-    pred_rp: float,
+    pred_rp: float | None = None,
     top_k: int = 3,
 ) -> list[dict[str, Any]]:
-    """Temukan top-k rumah pembanding nyata paling mirip dari dataset Kota Malang."""
+    """Temukan top-k rumah pembanding nyata secara independen (hanya berdasarkan lokasi & spesifikasi fisik,
+    tanpa menggunakan harga prediksi model agar tidak terjadi penalaran melingkar)."""
     if listings_df.empty:
         return []
 
@@ -367,10 +401,10 @@ def find_comparables(
     d_lb = (np.log1p(sub["luas_bangunan_m2"]) - np.log1p(luas_bangunan_m2)) / 0.45
     d_kt = (sub["jumlah_kamar_tidur"].fillna(3.0) - jumlah_kamar_tidur) / 2.0
     d_km = (sub["jumlah_kamar_mandi"].fillna(2.0) - jumlah_kamar_mandi) / 2.0
-    d_pr = (np.log1p(sub["harga"]) - np.log1p(max(pred_rp, 1.0))) / 0.55
     kel_bonus = np.where(sub["kelurahan"] == kelurahan, 0.0, 0.35)
 
-    sub["_dist"] = np.sqrt(1.4 * d_lt**2 + 1.4 * d_lb**2 + 0.4 * d_kt**2 + 0.5 * d_km**2 + 0.6 * d_pr**2) + kel_bonus
+    # Jarak kemiripan murni struktural + lokasi (independen terhadap pred_rp)
+    sub["_dist"] = np.sqrt(1.4 * d_lt**2 + 1.4 * d_lb**2 + 0.4 * d_kt**2 + 0.5 * d_km**2) + kel_bonus
     top = sub.nsmallest(top_k, "_dist")
 
     out = []
@@ -564,19 +598,22 @@ def build_consultant_analysis(
             f"natively using neighboring spatial patterns."
         )
 
-    # Paragraf 3: Rekomendasi konsultan praktis (harga pembuka & negosiasi)
+    # Paragraf 3: Catatan acuan pasar berbasis rentang empiris OOF CV (P10-P90, bukan jaminan)
     p3_id = (
-        f"Saran Konsultan: Dengan rentang wajar pasar antara {fmt_rp_short(price_range['low_rp'], 'id')} "
-        f"hingga {fmt_rp_short(price_range['high_rp'], 'id')} (±{price_range['margin_pct']:.1f}% berdasarkan median galat "
-        f"segmen {price_range['segment_id']}), penjual dapat memasang harga pembuka di paruh atas rentang bila kondisi "
-        f"bangunan siap huni/renovasi baru dan akses jalan lebar, sedangkan calon pembeli dapat menjadikan batas bawah–tengah "
-        f"sebagai acuan negosiasi awal."
+        f"Catatan Acuan Pasar: Dengan rentang harga empiris antara {fmt_rp_short(price_range['low_rp'], 'id')} "
+        f"hingga {fmt_rp_short(price_range['high_rp'], 'id')} (-{price_range['low_pct']:.1f}% / +{price_range['high_pct']:.1f}%, "
+        f"dikalibrasi dari kuantil P10–P90 galat out-of-fold CV segmen {price_range['segment_id']} dengan cakupan uji "
+        f"{price_range['empirical_test_coverage_pct']:.1f}%), penjual dapat mempertimbangkan paruh atas rentang bila kondisi "
+        f"bangunan terawat dan akses jalan memadai, sedangkan calon pembeli dapat menjadikan batas bawah–tengah sebagai acuan "
+        f"negosiasi awal. Rentang ini bersifat indikatif berbasis harga penawaran, bukan penilaian resmi."
     )
     p3_en = (
-        f"Consultant Advice: Within the fair asking band of {fmt_rp_short(price_range['low_rp'], 'en')} to "
-        f"{fmt_rp_short(price_range['high_rp'], 'en')} (±{price_range['margin_pct']:.1f}% empirical median segment error), "
-        f"sellers may list toward the upper half for newly renovated move-in-ready homes on wide roads, while buyers "
-        f"can benchmark initial offers around the lower-to-mid band."
+        f"Market Reference Note: Within the empirical asking interval of {fmt_rp_short(price_range['low_rp'], 'en')} to "
+        f"{fmt_rp_short(price_range['high_rp'], 'en')} (-{price_range['low_pct']:.1f}% / +{price_range['high_pct']:.1f}%, "
+        f"calibrated from 5-fold out-of-fold CV P10–P90 log residuals for {price_range['segment_en']}, empirical test coverage "
+        f"{price_range['empirical_test_coverage_pct']:.1f}%), sellers may position toward the upper half for well-maintained homes "
+        f"with good road access, while buyers can benchmark initial offers near the lower-to-mid band. This interval is an empirical "
+        f"asking-price reference rather than an official appraisal."
     )
 
     return {

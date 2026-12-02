@@ -3,7 +3,7 @@
 > **Nama:** Farand Febriansyah  
 > **NRP:** 5027231084  
 > **Program Studi:** S-1 Teknologi Informasi, FTEIC — Institut Teknologi Sepuluh Nopember (ITS) Surabaya  
-> **Topik Tugas Akhir:** *Penerapan LightGBM Berbasis Optimasi Bayesian untuk Prediksi Harga Penawaran Rumah Menggunakan Data Web Scraping di Kota Malang*
+> **Topik Tugas Akhir:** *Penerapan LightGBM Berbasis Optimasi Hyperparameter Bayesian untuk Prediksi Harga Penawaran Rumah di Kota Malang*
 
 [![Live Website](https://img.shields.io/badge/Live%20Website-aksara--malang.vercel.app-6D4C3D?style=for-the-badge)](https://aksara-malang.vercel.app)
 [![Live API](https://img.shields.io/badge/FastAPI%20Backend-aksara--api--sooty.vercel.app-2E7D32?style=for-the-badge)](https://aksara-api-sooty.vercel.app/api/health)
@@ -15,17 +15,17 @@
 
 ## Tentang Aksara
 
-**Aksara** adalah aplikasi web valuasi properti residensial berbasis *Machine Learning* untuk **Kota Malang** (mencakup seluruh **5 kecamatan dan 57 kelurahan**). Tidak sekadar menampilkan satu angka estimasi harga, Aksara dirancang dengan pendekatan *explainable valuation* yang memadukan model **LightGBM + Bayesian Optimization (Optuna TPE)**, data resmi **NJOP BAPENDA Kota Malang**, interpretabilitas **TreeSHAP lokal**, **Konsultan Properti AI**, serta **3 rumah pembanding nyata** dari pasar.
+**Aksara** adalah aplikasi web valuasi properti residensial berbasis *Machine Learning* untuk **Kota Malang** (mencakup seluruh **5 kecamatan dan 57 kelurahan**). Tidak sekadar menampilkan satu angka estimasi harga, Aksara dirancang dengan pendekatan *explainable valuation* yang memadukan model **LightGBM + Bayesian Optimization (Optuna TPE, 100 trial × 5 seed)**, data resmi **NJOP BAPENDA Kota Malang (2026)**, interpretabilitas **TreeSHAP lokal**, **rentang harga empiris OOF CV (80%)**, **Analisis Pasar Otomatis (berbasis aturan)**, serta **3 rumah pembanding independen** dari pasar.
 
 ---
 
 ## Fitur Utama Aplikasi Web Aksara
 
 1. **Formulir Estimasi & Pilihan Berjenjang 57 Kelurahan** — Mendukung seluruh 5 kecamatan dan 57 kelurahan Kota Malang lengkap dengan pratinjau NJOP & median pasar otomatis serta 3 *Quick Fill Presets* (*Subsidi 60/36*, *Keluarga 120/90*, *Mewah 250/220*).
-2. **Laporan Valuasi & Rentang Harga Wajar Empiris** — Menampilkan estimasi harga titik, rentang kewajaran pasar berbasis galat empiris per kuantil, harga per m² tanah, serta posisi harga terhadap median kelurahan dan kecamatan.
-3. **Analisis Konsultan Properti AI (Bilingual ID/EN)** — Narasi 3 paragraf otomatis yang menjelaskan konteks kawasan kelurahan/kecamatan, faktor pendorong harga utama, serta panduan negosiasi bagi pembeli maupun penjual.
-4. **Kartu Referensi NJOP BAPENDA & Grafik TreeSHAP Lokal** — Menampilkan NJOP Bumi/m² dan NJOP Bangunan/m² otomatis beserta kontribusi lokal tiap fitur (`pred_contrib=True` C++ LightGBM) dalam waktu < 20 ms.
-5. **3 Rumah Pembanding Serupa (*Comparable Listings*)** — Mencari 3 properti nyata paling mirip dari 10.239 listing data latih berdasarkan kedekatan lokasi, luas tanah/bangunan, dan jumlah kamar.
+2. **Laporan Valuasi & Rentang Harga Empiris (80% OOF CV)** — Menampilkan estimasi harga titik, rentang harga empiris berbasis kuantil P10–P90 galat *out-of-fold* 5-Fold CV data latih (cakupan uji terukur **80,12%**, tanpa kebocoran data uji), harga per m² tanah, serta posisi harga terhadap median kelurahan dan kecamatan.
+3. **Analisis Pasar Otomatis (Berbasis Aturan, ID/EN)** — Sintesis narasi 3 paragraf deterministik berbasis aturan yang merangkum profil wilayah, faktor pendorong harga TreeSHAP, rasio NJOP, dan acuan rentang pasar.
+4. **Kartu Referensi NJOP BAPENDA & Grafik TreeSHAP Lokal** — Menampilkan NJOP Bumi/m² dan NJOP Bangunan/m² otomatis beserta kontribusi lokal tiap fitur (`pred_contrib=True` C++ LightGBM) dengan latensi hangat rata-rata **11,44 ms** (p95 **12,50 ms**).
+5. **3 Rumah Pembanding Independen (*Comparable Listings*)** — Mencari 3 properti nyata paling mirip dari 10.239 listing data latih murni berdasarkan lokasi dan spesifikasi fisik (tanpa bergantung pada harga prediksi model).
 6. **Perbandingan Skenario Berdampingan (*Side-by-Side Comparison*)** — Menyimpan hingga 3 skenario estimasi untuk membandingkan selisih harga antar kelurahan atau spesifikasi secara langsung, dilengkapi fitur **Salin Ringkasan** dan **Cetak / PDF**.
 7. **Eksplorasi Peta Harga 5 Kecamatan & Direktori Cek NJOP 57 Kelurahan** — Visualisasi median harga per kecamatan serta tabel interaktif pencarian NJOP seluruh 57 kelurahan Kota Malang.
 
@@ -60,14 +60,15 @@ Browser Pengguna (ID / EN)
 
 | Metrik Evaluasi | Hasil pada Data Uji (`N = 2.560`) |
 | :--- | :--- |
-| **Model Terpilih** | LightGBM + Bayesian Optimization (Optuna TPE, 5-Fold CV) |
-| **Dataset Unik** | 12.799 listing unik Kota Malang (10.239 latih / 2.560 uji) |
-| **R² (Skala Log)** | **0,8687** |
-| **RMSE (Skala Log)** | **0,3536** |
-| **MAPE** | **26,20%** |
-| **MAE** | **Rp 639,98 Juta** |
-| **Pengujian Otomatis** | **38 / 38 lulus** (`pytest`) |
-| **User Acceptance Testing (UAT)** | **89,87%** (*Sangat Layak*, rata-rata Likert 4,49/5,00; fitur Konsultan AI **100%**) |
+| **Model Terpilih (berdasarkan CV-RMSE log terendah)** | LightGBM + Bayesian Optimization (Optuna TPE, 100 trial × 5 seed; seed produksi = 99) |
+| **Dataset Unik** | 12.799 listing unik Pinhome.id Kota Malang (10.239 latih / 2.560 uji; 8 fitur final) |
+| **R² (Skala Log)** | **0,8746** (rata-rata 5 seed: `0,8736 ± 0,0011`) |
+| **RMSE (Skala Log)** | **0,3455** (rata-rata 5 seed: `0,3470 ± 0,0015`) |
+| **MAE** | **Rp 622,87 Juta** (95% CI `[553,04; 699,68]` jt; rata-rata 5 seed: `Rp 624,41 ± 1,52 jt`) |
+| **MAPE / Median APE** | **25,35%** / **16,97%** |
+| **Cakupan Rentang Empiris OOF (P10–P90)** | **80,12%** pada data uji (target 80%) |
+| **Pengujian Otomatis & Paritas Web** | **38 / 38 lulus** (`pytest`); paritas 30 input **0 Rp selisih**; latensi hangat **11,44 ms** (p95 **12,50 ms**) |
+| **Evaluasi Awal UAT (`N = 5`, anonim R1–R5)** | **89,87%** (rata-rata Likert 4,49/5,00; evaluasi awal dengan sampel terbatas) |
 
 ---
 

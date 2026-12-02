@@ -18,7 +18,10 @@ def compute_metrics(y_true_rp: np.ndarray, y_pred_rp: np.ndarray) -> dict[str, f
     y_true = np.asarray(y_true_rp, dtype=float)
     y_pred = np.maximum(np.asarray(y_pred_rp, dtype=float), 0.0)
     mask = y_true > 0
-    mape = float(np.mean(np.abs(y_true[mask] - y_pred[mask]) / y_true[mask]) * 100.0) if mask.any() else float("nan")
+    ape = np.abs(y_true[mask] - y_pred[mask]) / y_true[mask] * 100.0 if mask.any() else np.array([float("nan")])
+    mape = float(np.mean(ape))
+    med_ape = float(np.median(ape))
+    bias_rp = float(np.mean(y_pred - y_true))
 
     y_true_log = np.log1p(np.maximum(y_true, 0.0))
     y_pred_log = np.log1p(y_pred)
@@ -27,6 +30,8 @@ def compute_metrics(y_true_rp: np.ndarray, y_pred_rp: np.ndarray) -> dict[str, f
         "rmse_rp": float(root_mean_squared_error(y_true, y_pred)),
         "mae_rp": float(mean_absolute_error(y_true, y_pred)),
         "mape_pct": mape,
+        "median_ape_pct": med_ape,
+        "bias_rp": bias_rp,
         "r2_rp": float(r2_score(y_true, y_pred)),
         "rmse_log": float(root_mean_squared_error(y_true_log, y_pred_log)),
         "r2_log": float(r2_score(y_true_log, y_pred_log)),
@@ -54,6 +59,9 @@ def run_cv_lgbm(
     seed: int = 42,
     use_njop: bool = True,
     early_stopping_rounds: int | None = 50,
+    cat_cols: list[str] | None = None,
+    n_jobs: int = 1,
+    iqr_mode: str | None = None,
 ) -> tuple[dict[str, float], pd.DataFrame, pd.DataFrame]:
     """Jalankan K-fold CV menggunakan kolom `fold` yang terkunci.
 
@@ -63,17 +71,22 @@ def run_cv_lgbm(
     folds = sorted(train_df["fold"].unique())
     oof_parts: list[pd.DataFrame] = []
     fold_rows: list[dict[str, Any]] = []
+    pp_kw: dict[str, Any] = {"use_njop": use_njop}
+    if cat_cols is not None:
+        pp_kw["cat_cols"] = cat_cols
+    if iqr_mode is not None:
+        pp_kw["iqr_mode"] = iqr_mode
 
     for f in folds:
         tr_fold = train_df[train_df["fold"] != f]
         va_fold = drop_invalid_rows(train_df[train_df["fold"] == f])
 
-        pp = from_config(cfg, use_njop=use_njop)
+        pp = from_config(cfg, **pp_kw)
         X_tr, y_tr_log, _ = pp.fit_transform_train(tr_fold)
         X_va = pp.transform(va_fold)
         y_va_log = transform_target(va_fold[TARGET])
 
-        model = make_lgbm(lgb_params, seed=seed)
+        model = make_lgbm(lgb_params, seed=seed, n_jobs=n_jobs)
         fit_kw: dict[str, Any] = {"categorical_feature": pp.categorical_features_}
         if early_stopping_rounds is not None:
             fit_kw["eval_X"] = X_va
@@ -118,14 +131,22 @@ def fit_full_lgbm(
     seed: int = 42,
     use_njop: bool = True,
     n_estimators_override: int | None = None,
+    cat_cols: list[str] | None = None,
+    n_jobs: int = 1,
+    iqr_mode: str | None = None,
 ) -> tuple[HousePreprocessor, lgb.LGBMRegressor]:
     """Fit preprocessor + LightGBM pada seluruh data latih."""
-    pp = from_config(cfg, use_njop=use_njop)
+    pp_kw: dict[str, Any] = {"use_njop": use_njop}
+    if cat_cols is not None:
+        pp_kw["cat_cols"] = cat_cols
+    if iqr_mode is not None:
+        pp_kw["iqr_mode"] = iqr_mode
+    pp = from_config(cfg, **pp_kw)
     X_tr, y_tr_log, _ = pp.fit_transform_train(train_df)
     params = dict(lgb_params)
     if n_estimators_override is not None:
         params["n_estimators"] = max(1, int(n_estimators_override))
-    model = make_lgbm(params, seed=seed)
+    model = make_lgbm(params, seed=seed, n_jobs=n_jobs)
     model.fit(X_tr, y_tr_log, categorical_feature=pp.categorical_features_)
     return pp, model
 

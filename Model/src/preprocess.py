@@ -92,9 +92,9 @@ class HousePreprocessor(BaseEstimator, TransformerMixin):
 
     # ---------- fit ----------
     def fit(self, X: pd.DataFrame, y=None):
-        num = list(self.num_cols or NUM_COLS)
-        cats = list(self.cat_cols or CAT_COLS)
-        njop = list(self.njop_cols or NJOP_COLS) if self.use_njop else []
+        num = list(NUM_COLS if self.num_cols is None else self.num_cols)
+        cats = list(CAT_COLS if self.cat_cols is None else self.cat_cols)
+        njop = list(NJOP_COLS if self.njop_cols is None else self.njop_cols) if self.use_njop else []
         df = X.copy()
         if TARGET in df:
             df = df[df[TARGET].notna()]                            # langkah 1

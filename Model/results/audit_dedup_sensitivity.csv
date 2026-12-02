@@ -1,0 +1,4 @@
+konfigurasi_kunci,jumlah_sebelum,jumlah_unik,dibuang,persen_dibuang
+"4 kunci (harga, LT, LB, kelurahan)",18532,12375,6157,33.22
+"5 kunci tanpa harga (kelurahan, LT, LB, KT, KM)",18532,10934,7598,41.0
+"6 kunci aktif (harga, LT, LB, kelurahan, KT, KM)",18532,12799,5733,30.94
