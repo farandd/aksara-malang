@@ -1,122 +1,175 @@
-# Aksara — Aplikasi Web Prediksi Harga Penawaran Rumah Kota Malang
+<div align="center">
 
-> **Nama:** Farand Febriansyah  
-> **NRP:** 5027231084  
-> **Program Studi:** S-1 Teknologi Informasi, FTEIC — Institut Teknologi Sepuluh Nopember (ITS) Surabaya  
-> **Topik Tugas Akhir:** *Penerapan LightGBM Berbasis Optimasi Hyperparameter Bayesian untuk Prediksi Harga Penawaran Rumah di Kota Malang*
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./Website/aksara/public/logo-aksara-white.png" />
+  <source media="(prefers-color-scheme: light)" srcset="./Website/aksara/public/logo-aksara.png" />
+  <img alt="Aksara Logo" src="./Website/aksara/public/logo-aksara.png" height="92" />
+</picture>
+
+# AKSARA — Estimasi Harga Rumah Kota Malang
+
+### *Presisi Nilai Properti, Kepastian Keputusan.*
+
+**Penerapan LightGBM Berbasis Optimasi Hyperparameter Bayesian untuk Prediksi Harga Penawaran Rumah di Kota Malang**
+
+**Farand Febriansyah** · NRP `5027231084`  
+S-1 Teknologi Informasi, FTEIC — **Institut Teknologi Sepuluh Nopember (ITS) Surabaya**  
+Dosen Pembimbing: **Irzal Ahmad Sabilla, S.Kom., M.Kom.**
+
+<br />
 
 [![Live Website](https://img.shields.io/badge/Live%20Website-aksara--malang.vercel.app-6D4C3D?style=for-the-badge)](https://aksara-malang.vercel.app)
 [![Live API](https://img.shields.io/badge/FastAPI%20Backend-aksara--api--sooty.vercel.app-2E7D32?style=for-the-badge)](https://aksara-api-sooty.vercel.app/api/health)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14-000000?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.13-009688?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
+[![Next.js 14](https://img.shields.io/badge/Next.js%2014-TypeScript-000000?style=for-the-badge&logo=next.js&logoColor=white)](https://nextjs.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Python%203.13-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![LightGBM](https://img.shields.io/badge/Model-LightGBM%20%2B%20Bayesian%20Opt-1F4E79?style=for-the-badge)](https://lightgbm.readthedocs.io/)
+
+<br />
+
+[Tentang](#tentang-aksara) · [Fitur Utama](#fitur-utama) · [Cara Kerja](#cara-kerja-aksara) · [Hasil & Visualisasi](#hasil--visualisasi) · [Catatan Penting](#batasan--catatan-penting) · [Akses Aplikasi](#akses-aplikasi)
+
+</div>
+
+---
+
+<table>
+  <tr>
+    <td align="center" width="25%">
+      <h3>12.799</h3>
+      <sub><b>Data Rumah Kota Malang</b><br />5 Kecamatan · 57 Kelurahan</sub>
+    </td>
+    <td align="center" width="25%">
+      <h3>87,5%</h3>
+      <sub><b>Kesesuaian Pola Harga</b><br />Berdasarkan Data Pasar & NJOP</sub>
+    </td>
+    <td align="center" width="25%">
+      <h3>Instan</h3>
+      <sub><b>Estimasi & Penjelasan</b><br />Dilengkapi Faktor Penentu Harga</sub>
+    </td>
+    <td align="center" width="25%">
+      <h3>89,87%</h3>
+      <sub><b>Kelayakan Pengguna</b><br />Kategori Sangat Layak (UAT)</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
 ## Tentang Aksara
 
-**Aksara** adalah aplikasi web valuasi properti residensial berbasis *Machine Learning* untuk **Kota Malang** (mencakup seluruh **5 kecamatan dan 57 kelurahan**). Tidak sekadar menampilkan satu angka estimasi harga, Aksara dirancang dengan pendekatan *explainable valuation* yang memadukan model **LightGBM + Bayesian Optimization (Optuna TPE, 100 trial × 5 seed)**, data resmi **NJOP BAPENDA Kota Malang (2026)**, interpretabilitas **TreeSHAP lokal**, **rentang harga empiris OOF CV (80%)**, **Analisis Pasar Otomatis (berbasis aturan)**, serta **3 rumah pembanding independen** dari pasar.
+**Aksara** adalah aplikasi web estimasi harga penawaran rumah residensial berbasis data untuk seluruh wilayah **Kota Malang** (mencakup **5 kecamatan dan 57 kelurahan**). Aplikasi ini dirancang bagi **pemilik atau penjual rumah, calon pembeli, serta broker properti** agar penetapan harga jual maupun penilaian kewajaran harga beli tidak lagi bersifat subjektif.
+
+Aksara dibangun di atas **12.799 data penawaran rumah berbangunan** dari **Pinhome.id** yang dipadukan dengan data resmi **Nilai Jual Objek Pajak (NJOP) Bapenda Kota Malang**. Alih-alih hanya menampilkan satu angka estimasi mentah, Aksara menyajikan penjelasan mengenai alasan di balik harga tersebut melalui faktor penentu harga, rentang harga wajar pasar, analisis pasar otomatis dwibahasa (Indonesia dan Inggris), serta contoh rumah pembanding nyata di pasar.
 
 ---
 
-## Fitur Utama Aplikasi Web Aksara
+## Fitur Utama
 
-1. **Formulir Estimasi & Pilihan Berjenjang 57 Kelurahan** — Mendukung seluruh 5 kecamatan dan 57 kelurahan Kota Malang lengkap dengan pratinjau NJOP & median pasar otomatis serta 3 *Quick Fill Presets* (*Subsidi 60/36*, *Keluarga 120/90*, *Mewah 250/220*).
-2. **Laporan Valuasi & Rentang Harga Empiris (80% OOF CV)** — Menampilkan estimasi harga titik, rentang harga empiris berbasis kuantil P10–P90 galat *out-of-fold* 5-Fold CV data latih (cakupan uji terukur **80,12%**, tanpa kebocoran data uji), harga per m² tanah, serta posisi harga terhadap median kelurahan dan kecamatan.
-3. **Analisis Pasar Otomatis (Berbasis Aturan, ID/EN)** — Sintesis narasi 3 paragraf deterministik berbasis aturan yang merangkum profil wilayah, faktor pendorong harga TreeSHAP, rasio NJOP, dan acuan rentang pasar.
-4. **Kartu Referensi NJOP BAPENDA & Grafik TreeSHAP Lokal** — Menampilkan NJOP Bumi/m² dan NJOP Bangunan/m² otomatis beserta kontribusi lokal tiap fitur (`pred_contrib=True` C++ LightGBM) dengan latensi hangat rata-rata **11,44 ms** (p95 **12,50 ms**).
-5. **3 Rumah Pembanding Independen (*Comparable Listings*)** — Mencari 3 properti nyata paling mirip dari 10.239 listing data latih murni berdasarkan lokasi dan spesifikasi fisik (tanpa bergantung pada harga prediksi model).
-6. **Perbandingan Skenario Berdampingan (*Side-by-Side Comparison*)** — Menyimpan hingga 3 skenario estimasi untuk membandingkan selisih harga antar kelurahan atau spesifikasi secara langsung, dilengkapi fitur **Salin Ringkasan** dan **Cetak / PDF**.
-7. **Eksplorasi Peta Harga 5 Kecamatan & Direktori Cek NJOP 57 Kelurahan** — Visualisasi median harga per kecamatan serta tabel interaktif pencarian NJOP seluruh 57 kelurahan Kota Malang.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>1. Estimasi 57 Kelurahan & Contoh Cepat</h4>
+      Pemilihan berjenjang seluruh 5 kecamatan dan 57 kelurahan Kota Malang dilengkapi pratinjau otomatis NJOP kelurahan, median pasar setempat, serta 3 pilihan <i>Contoh Cepat</i> (Subsidi, Keluarga, Mewah).
+    </td>
+    <td width="50%" valign="top">
+      <h4>2. Rentang Harga Wajar Pasar</h4>
+      Menyajikan estimasi harga penawaran utama bersama rentang harga wajar empiris dan harga per m² tanah sebagai acuan awal bagi penjual maupun pembeli.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>3. Analisis Pasar Otomatis (ID / EN)</h4>
+      Ringkasan naratif dwibahasa yang menguraikan karakter kawasan, posisi harga terhadap median kelurahan dan kecamatan, rasio harga terhadap NJOP, serta catatan acuan negosiasi.
+    </td>
+    <td width="50%" valign="top">
+      <h4>4. Referensi NJOP & Faktor Penentu Harga</h4>
+      Kartu referensi NJOP Bumi dan Bangunan Bapenda secara otomatis beserta grafik faktor yang mendorong harga naik maupun turun untuk spesifikasi rumah yang dimasukkan.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h4>5. Tiga Rumah Pembanding Nyata</h4>
+      Menampilkan 3 listing rumah nyata di Kota Malang dengan spesifikasi fisik dan lokasi paling mendekati sebagai pembanding langsung dari pasar.
+    </td>
+    <td width="50%" valign="top">
+      <h4>6. Bandingkan Skenario, Peta NJOP, & Cetak PDF</h4>
+      Perbandingan hingga 3 skenario properti berdampingan, salin ringkasan untuk dibagikan, ekspor cetak/PDF, serta eksplorasi peta harga 5 kecamatan dan direktori NJOP 57 kelurahan.
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Arsitektur Sistem
+## Cara Kerja Aksara
 
-```text
-Browser Pengguna (ID / EN)
-        │
-        ▼
-┌─────────────────────────────────────────────┐
-│  Frontend — Next.js 14 (Website/aksara)     │
-│  • App Router + Tailwind CSS                │
-│  • Proxy API: /api/predict, /api/market-stats│
-│  • Deploy: https://aksara-malang.vercel.app │
-└──────────────────────┬──────────────────────┘
-                       │ HTTPS (BACKEND_URL)
-                       ▼
-┌─────────────────────────────────────────────┐
-│  Backend — FastAPI Container (deploy/backend)│
-│  • LightGBM + BO (models/best_bo_lgbm.joblib)│
-│  • TreeSHAP C++ (pred_contrib=True)         │
-│  • Konsultan Properti AI & Comparable Finder │
-│  • Deploy: https://aksara-api-sooty.vercel.app│
-└─────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    A["1. Isi Spesifikasi Rumah<br/>Luas Tanah, Bangunan, Kamar & Lokasi"] --> B["2. Padukan dengan NJOP<br/>Data Nilai Lahan Resmi Bapenda"]
+    B --> C["3. Estimasi Harga & Rentang<br/>Model LightGBM + Bayesian Opt"]
+    C --> D["4. Laporan Valuasi Lengkap<br/>Analisis Pasar, Faktor Harga & Pembanding"]
 ```
 
 ---
 
-## Ringkasan Kinerja Model & Evaluasi UAT
+## Hasil & Visualisasi
 
-| Metrik Evaluasi | Hasil pada Data Uji (`N = 2.560`) |
-| :--- | :--- |
-| **Model Terpilih (berdasarkan CV-RMSE log terendah)** | LightGBM + Bayesian Optimization (Optuna TPE, 100 trial × 5 seed; seed produksi = 99) |
-| **Dataset Unik** | 12.799 listing unik Pinhome.id Kota Malang (10.239 latih / 2.560 uji; 8 fitur final) |
-| **R² (Skala Log)** | **0,8746** (rata-rata 5 seed: `0,8736 ± 0,0011`) |
-| **RMSE (Skala Log)** | **0,3455** (rata-rata 5 seed: `0,3470 ± 0,0015`) |
-| **MAE** | **Rp 622,87 Juta** (95% CI `[553,04; 699,68]` jt; rata-rata 5 seed: `Rp 624,41 ± 1,52 jt`) |
-| **MAPE / Median APE** | **25,35%** / **16,97%** |
-| **Cakupan Rentang Empiris OOF (P10–P90)** | **80,12%** pada data uji (target 80%) |
-| **Pengujian Otomatis & Paritas Web** | **38 / 38 lulus** (`pytest`); paritas 30 input **0 Rp selisih**; latensi hangat **11,44 ms** (p95 **12,50 ms**) |
-| **Evaluasi Awal UAT (`N = 5`, anonim R1–R5)** | **89,87%** (rata-rata Likert 4,49/5,00; evaluasi awal dengan sampel terbatas) |
-
----
-
-## Struktur Folder Repository
-
-```text
-.
-├── Website/aksara/        # Frontend Next.js 14 (UI editorial, Estimator, ValuationReport, MarketInsights)
-├── deploy/backend/        # Paket produksi ramping FastAPI + Dockerfile.vercel (Python 3.13 + libgomp1)
-├── Model/                 # Pipeline ML lengkap (EDA, preprocessing anti-leakage, tuning BO, SHAP, FastAPI, 38 pytest)
-│   ├── app/               # FastAPI main.py & consultant.py
-│   ├── src/               # Skrip 01_standardize.py s.d. 08_shap.py
-│   ├── models/            # Artefak model .joblib (best_bo_lgbm.joblib)
-│   ├── data/              # Dataset terproses & NJOP per kelurahan
-│   ├── results/           # Tabel evaluasi & grafik EDA/SHAP/UAT
-│   └── tests/             # Unit & integration tests (38 pytest)
-└── README.md
-```
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./Model/results/eda/07_persebaran_njop.png" alt="Persebaran NJOP Kota Malang" width="100%" />
+      <sub><b>Peta NJOP Kota Malang:</b> Nilai lahan tertinggi berada di pusat kota (Klojen) dan paling terjangkau di wilayah timur (Kedungkandang), dengan rasio harga pasar median <b>1,69×</b> terhadap NJOP.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./Model/results/shap/01_shap_bar.png" alt="Faktor Penentu Harga Rumah" width="100%" />
+      <sub><b>Faktor Penentu Harga Utama:</b> Luas tanah (<b>36,65%</b>), luas bangunan (<b>32,23%</b>), jumlah kamar mandi (<b>13,28%</b>), dan kelurahan (<b>9,23%</b>).</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./Model/results/evaluasi/02_aktual_vs_prediksi.png" alt="Sebaran Harga Aktual vs Prediksi" width="100%" />
+      <sub><b>Kesesuaian Prediksi:</b> Model mengikuti pola harga pasar Kota Malang secara konsisten dari segmen terjangkau hingga menengah-atas.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="./Model/results/eval/07_hasil_uat_aksara.png" alt="Hasil Penilaian Pengguna" width="100%" />
+      <sub><b>Penilaian Pengguna (UAT):</b> Memperoleh skor kelayakan <b>89,87% (Sangat Layak)</b> lintas peran calon pembeli, pekerja, mahasiswa, dan agen properti.</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
-## Menjalankan Secara Lokal
+## Batasan & Catatan Penting
 
-### 1. Backend FastAPI (`Model/`)
+> [!NOTE]
+> - **Khusus Rumah Tinggal Berbangunan:** Aksara ditujukan khusus untuk properti rumah tinggal yang memiliki bangunan (`luas bangunan ≥ 1 m²`), bukan untuk lahan atau tanah kosong.
+> - **Acuan Harga Penawaran:** Hasil estimasi merupakan referensi harga penawaran pasar (*Automated Valuation Model*), bukan laporan penilaian resmi dari pemerintah, bank, atau KJPP, serta bukan jaminan harga transaksi final.
+> - **Faktor Mikro-Lokasi di Lapangan:** Faktor seperti posisi rumah pojok (*hook*), lebar akses jalan (*ROW*), kondisi fisik/renovasi bangunan, legalitas, dan zonasi tata ruang (**RTRW/RTRK**) Kota Malang perlu tetap dipertimbangkan secara terpisah.
+
+---
+
+## Akses Aplikasi
+
+- **Aplikasi Web Aksara:** [https://aksara-malang.vercel.app](https://aksara-malang.vercel.app)
+- **Status Layanan API:** [https://aksara-api-sooty.vercel.app/api/health](https://aksara-api-sooty.vercel.app/api/health)
+
+### Menjalankan Secara Lokal
+
 ```bash
+# Terminal 1 — Backend (FastAPI + Python 3.13)
 cd Model
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+.venv/bin/uvicorn app.main:app --reload --port 8000
 
-### 2. Frontend Next.js (`Website/aksara/`)
-```bash
+# Terminal 2 — Frontend (Next.js 14)
 cd Website/aksara
-npm install
-echo "BACKEND_URL=http://127.0.0.1:8000" > .env.local
 npm run dev
 ```
-Buka `http://localhost:3000` di browser.
+
+Setelah kedua layanan aktif, aplikasi dapat dibuka melalui `http://localhost:3000`.
 
 ---
 
-## Deployment Otomatis via GitHub + Vercel
+<div align="center">
 
-Repository ini dikonfigurasi sebagai *monorepo* untuk dua proyek Vercel yang terhubung langsung ke branch `main`:
+<sub>Dikembangkan oleh <b>Farand Febriansyah (5027231084)</b> · Departemen Teknologi Informasi, FTEIC — Institut Teknologi Sepuluh Nopember (ITS) Surabaya</sub>
 
-| Proyek Vercel | Root Directory | Framework / Runtime | Environment Variable |
-| :--- | :--- | :--- | :--- |
-| **`aksara-api`** | `deploy/backend` | Container (`Dockerfile.vercel`, Python 3.13 + `libgomp1`) | — |
-| **`aksara-malang`** | `Website/aksara` | Next.js 14 | `BACKEND_URL=https://aksara-api-sooty.vercel.app` |
+</div>

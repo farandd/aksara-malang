@@ -375,8 +375,8 @@ export default function ValuationReport({
                   </h3>
                   <p className="text-xs text-ink/60">
                     {isEnglish
-                      ? "Real Malang City listings closest in area, room count, and location from our dataset."
-                      : "Listing nyata di Kota Malang dengan ukuran, jumlah kamar, dan lokasi paling mendekati dari dataset."}
+                      ? "Real Pinhome.id Malang City listings closest in area, room count, and location (selected independently from model price)."
+                      : "Listing nyata Pinhome.id di Kota Malang dengan ukuran, jumlah kamar, dan lokasi paling mendekati (dipilih independen tanpa harga prediksi)."}
                   </p>
                 </div>
               </div>
@@ -422,6 +422,13 @@ export default function ValuationReport({
               </div>
             </div>
           )}
+
+          {/* Scope & Micro-Location Footnote (also visible on Print/PDF) */}
+          <p className="mt-7 border-t border-ink/10 pt-4 text-[11px] leading-relaxed text-ink/55">
+            {isEnglish
+              ? "Scope note: Aksara estimates asking prices for built residential houses (building area ≥ 1 m²) in Malang City based on Pinhome.id listings and Bapenda NJOP data. Unmodeled micro-location factors (corner-lot/hook position, road width/ROW, interior condition, and RTRW/RTRK spatial zoning) should be weighed alongside this automated benchmark."
+              : "Catatan ruang lingkup: Aksara mengestimasi harga penawaran rumah residensial berbangunan (luas bangunan ≥ 1 m²) di Kota Malang berdasarkan data listing Pinhome.id dan NJOP Bapenda. Faktor mikro-lokasi di luar model (posisi rumah hook/pojok, lebar jalan/ROW, kondisi interior, dan zonasi tata ruang RTRW/RTRK) perlu dipertimbangkan secara terpisah."}
+          </p>
         </div>
       )}
 

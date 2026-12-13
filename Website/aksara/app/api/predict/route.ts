@@ -7,6 +7,15 @@ export async function POST(req: Request) {
   if (!body || FIELDS.some((f) => body[f] === undefined || body[f] === "")) {
     return NextResponse.json({ error: "Lengkapi semua kolom input." }, { status: 400 });
   }
+  if (Number(body.luas_tanah_m2) <= 0) {
+    return NextResponse.json({ error: "Luas tanah harus lebih dari 0 m²." }, { status: 400 });
+  }
+  if (Number(body.luas_bangunan_m2) <= 0) {
+    return NextResponse.json(
+      { error: "Luas bangunan minimal 1 m² — Aksara khusus memprediksi rumah berbangunan (bukan tanah kosong)." },
+      { status: 400 }
+    );
+  }
   // Hanya 6 fitur artefak training yang diteruskan ke backend (LightGBM pipeline).
   const payload = Object.fromEntries(FIELDS.map((f) => [f, body[f]]));
 
@@ -21,7 +30,13 @@ export async function POST(req: Request) {
       });
       const data = await r.json().catch(() => null);
       if (!r.ok) {
-        return NextResponse.json({ error: data?.detail || data?.error || "Estimasi gagal diproses." }, { status: r.status });
+        const msg =
+          typeof data?.detail === "string"
+            ? data.detail
+            : typeof data?.error === "string"
+            ? data.error
+            : "Estimasi gagal diproses.";
+        return NextResponse.json({ error: msg }, { status: r.status });
       }
       return NextResponse.json(data, { status: r.status });
     } catch {

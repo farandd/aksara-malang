@@ -71,7 +71,7 @@ export default function MarketInsights({ language, stats }: MarketInsightsProps)
             {overview.total_unique_listings.toLocaleString("id-ID")}
           </p>
           <p className="mt-1 text-[11px] text-ink/55">
-            {isEnglish ? "Deduplicated Pinhome data" : "Bersih & bebas duplikat"}
+            {isEnglish ? "Deduplicated Pinhome.id data" : "Bersih & bebas duplikat (Pinhome.id)"}
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export default function MarketInsights({ language, stats }: MarketInsightsProps)
           <p className="text-xs text-ink/55">{isEnglish ? "Active Valuation Model" : "Model Valuasi Aktif"}</p>
           <p className="mt-1 font-display text-3xl font-medium text-ink">{overview.model_name}</p>
           <p className="mt-1 text-[11px] text-ink/55">
-            R² Log: {overview.test_metrics?.r2_log ? overview.test_metrics.r2_log.toFixed(4).replace(".", ",") : "0,8745"} · MAPE: {overview.test_metrics?.mape_pct ? `${overview.test_metrics.mape_pct.toFixed(2).replace(".", ",")}%` : "25,35%"}
+            R² Log: {overview.test_metrics?.r2_log ? overview.test_metrics.r2_log.toFixed(4).replace(".", ",") : "0,8746"} · MAPE: {overview.test_metrics?.mape_pct ? `${overview.test_metrics.mape_pct.toFixed(2).replace(".", ",")}%` : "25,35%"}
           </p>
         </div>
 
@@ -216,7 +216,13 @@ export default function MarketInsights({ language, stats }: MarketInsightsProps)
                         <p className="text-[11px] text-ink/50">{kel.kecamatan}</p>
                       </td>
                       <td className="py-2.5 pr-3 tabular-nums text-ink/80">
-                        {kel.njop_bumi_m2 != null ? formatIDR(kel.njop_bumi_m2) : "NaN (Native)"}
+                        {kel.njop_bumi_m2 != null ? (
+                          formatIDR(kel.njop_bumi_m2)
+                        ) : (
+                          <span className="inline-block rounded-full bg-clay/15 px-2 py-0.5 text-[10px] font-medium text-clay">
+                            NaN (Native LightGBM)
+                          </span>
+                        )}
                       </td>
                       <td className="py-2.5 pr-3 tabular-nums text-ink/70">
                         {kel.njop_bangunan_m2 != null ? formatIDR(kel.njop_bangunan_m2) : "-"}
